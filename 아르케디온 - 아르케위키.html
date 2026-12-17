@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>아르케디온 - 아르케위키</title>
+  <!-- Pretendard Font for crisp Korean wiki typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    /* ==========================================================================
+       1. Design Tokens & Theme Variables (Namuwiki Light / Dark)
+       ========================================================================== */
+    :root {
+      --bg-outer: #f5f6f7;
+      --bg-sheet: #ffffff;
+      --bg-subtle: #f8f9fa;
+      --bg-hover: #eef2f3;
+      --bg-table-head: #f0f4f4;
+      --bg-quote: #f4f7f7;
+      --text-main: #212529;
+      --text-muted: #5c6670;
+      --text-faint: #868e96;
+      --border: #dcdfe4;
+      --border-strong: #c5ccd3;
+      --accent: #00a495;
+      --accent-dark: #008275;
+      --accent-soft: rgba(0, 164, 149, 0.12);
+      --accent-glow: rgba(0, 164, 149, 0.35);
+      --danger: #d63031;
+      --danger-bg: #fff5f5;
+      --danger-border: #ffc9c9;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.1);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --header-h: 56px;
+    }
+
+    [data-theme="dark"] {
+      --bg-outer: #1c1d1f;
+      --bg-sheet: #252629;
+      --bg-subtle: #2c2e33;
+      --bg-hover: #34373d;
+      --bg-table-head: #2f3338;
+      --bg-quote: #2b2e33;
+      --text-main: #e6e8eb;
+      --text-muted: #a6adb6;
+      --text-faint: #7c848e;
+      --border: #3a3d45;
+      --border-strong: #4c505a;
+      --accent: #26c6b8;
+      --accent-dark: #1fa89c;
+      --accent-soft: rgba(38, 198, 184, 0.14);
+      --accent-glow: rgba(38, 198, 184, 0.4);
+      --danger: #ff6b6b;
+      --danger-bg: rgba(214, 48, 49, 0.14);
+      --danger-border: rgba(255, 107, 107, 0.4);
+      --warn: #fbbf24;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.38);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==========================================================================
+       2. Base Reset & Typography
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 18px);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--text-main);
+      background-color: var(--bg-outer);
+      transition: background-color 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       3. Sticky Top Wiki Header
+       ========================================================================== */
+    .wiki-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      background-color: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="dark"] .wiki-header {
+      background-color: #163a37;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+      opacity: 0.92;
+    }
+
+    .brand-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    /* Live Search Box */
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 440px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 36px 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.96);
+      color: #212529;
+      font-size: 0.9rem;
+      outline: none;
+      transition: box-shadow 0.15s ease;
+    }
+
+    [data-theme="dark"] .search-input {
+      background: #1c1d1f;
+      color: #e6e8eb;
+      border-color: var(--border-strong);
+    }
+
+    .search-input:focus {
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 340px;
+      overflow-y: auto;
+      background: var(--bg-sheet);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      display: none;
+      z-index: 200;
+    }
+
+    .search-dropdown.open {
+      display: block;
+    }
+
+    .search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-main);
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .search-item-cat {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .search-empty {
+      padding: 14px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* ==========================================================================
+       4. Main Page Layout (Document Sheet + Desktop Sticky Sidebar)
+       ========================================================================== */
+    .wiki-layout {
+      max-width: 1280px;
+      margin: 20px auto 48px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 240px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .wiki-sheet {
+      background: var(--bg-sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px 28px 40px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    /* Desktop Right Sticky Quick-TOC Sidebar */
+    .wiki-sidebar {
+      position: sticky;
+      top: calc(var(--header-h) + 20px);
+      background: var(--bg-sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      max-height: calc(100vh - var(--header-h) - 40px);
+      overflow-y: auto;
+    }
+
+    .sidebar-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .quick-toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 0.83rem;
+    }
+
+    .quick-toc-list li {
+      margin-bottom: 4px;
+    }
+
+    .quick-toc-list a {
+      display: block;
+      padding: 3px 6px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .quick-toc-list a:hover,
+    .quick-toc-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       5. Document Header, Category Bar, Notice, TOC & Profile Infobox
+       ========================================================================== */
+    .category-bar {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 7px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .category-bar strong {
+      color: var(--text-main);
+    }
+
+    .cat-tag {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .doc-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border-strong);
+      margin-bottom: 14px;
+    }
+
+    .doc-title {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .doc-subtitle {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 8px;
+    }
+
+    .doc-meta {
+      font-size: 0.8rem;
+      color: var(--text-faint);
+    }
+
+    /* Top Notice Banner */
+    .notice-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid var(--warn);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      margin-bottom: 20px;
+    }
+
+    /* Hero Two-Column: Left TOC + Right Profile Infobox */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(300px, 430px);
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 22px;
+    }
+
+    .toc-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+    }
+
+    .toc-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 0.88rem;
+    }
+
+    .toc-list li {
+      margin: 3px 0;
+    }
+
+    .toc-num {
+      color: var(--accent);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .toc-sublist {
+      list-style: none;
+      margin: 3px 0 6px 18px;
+      padding-left: 8px;
+      border-left: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    /* Game Profile Infobox */
+    .infobox {
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-sheet);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .infobox-header {
+      background: var(--accent);
+      color: #ffffff;
+      text-align: center;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+
+    [data-theme="dark"] .infobox-header {
+      background: #163a37;
+      border-bottom: 1px solid var(--accent);
+    }
+
+    .infobox-banner {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: var(--bg-subtle);
+      cursor: zoom-in;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .infobox-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .infobox-table th,
+    .infobox-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .infobox-table tr:last-child th,
+    .infobox-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .infobox-table th {
+      width: 30%;
+      background: var(--bg-table-head);
+      color: var(--text-main);
+      font-weight: 700;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+
+    /* Overview Quote */
+    .wiki-quote {
+      margin: 0 0 24px;
+      padding: 14px 18px;
+      background: var(--bg-quote);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+    }
+
+    /* ==========================================================================
+       6. Collapsible Wiki Sections & Headings
+       ========================================================================== */
+    .wiki-section {
+      margin-bottom: 28px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-strong);
+      font-size: 1.32rem;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s ease;
+    }
+
+    .section-heading:hover {
+      color: var(--accent);
+    }
+
+    .section-chevron {
+      display: inline-flex;
+      color: var(--text-faint);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .wiki-section.collapsed .section-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .wiki-section.collapsed .section-body {
+      display: none;
+    }
+
+    .sec-num {
+      color: var(--accent);
+    }
+
+    .sub-heading {
+      margin: 18px 0 10px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sub-heading .sec-num {
+      font-size: 0.98rem;
+    }
+
+    /* ==========================================================================
+       7. Tables, Badges, Hierarchy & Callouts
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .wiki-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+      background: var(--bg-sheet);
+    }
+
+    .wiki-table th,
+    .wiki-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .wiki-table th:last-child,
+    .wiki-table td:last-child {
+      border-right: none;
+    }
+
+    .wiki-table tr:last-child th,
+    .wiki-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .wiki-table thead th {
+      background: var(--bg-table-head);
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .wiki-table tbody tr:nth-child(even) {
+      background: var(--bg-subtle);
+    }
+
+    .wiki-table th.row-head {
+      width: 150px;
+      background: var(--bg-table-head);
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-danger { background: var(--danger); color: #fff; }
+    .badge-red { background: #e03131; color: #fff; }
+    .badge-amber { background: #e67700; color: #fff; }
+    .badge-gold { background: #c28e0e; color: #fff; }
+    .badge-blue { background: #1971c2; color: #fff; }
+    .badge-green { background: #2b8a3e; color: #fff; }
+    .badge-sky { background: #0c8599; color: #fff; }
+    .badge-pink { background: #c2255c; color: #fff; }
+    .badge-purple { background: #6741d9; color: #fff; }
+    .badge-gray { background: #6c757d; color: #fff; }
+    .badge-teal { background: var(--accent); color: #fff; }
+
+    /* Stepped Hierarchy Flow (Section 2) */
+    .hierarchy-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+
+    .rank-chip {
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--bg-sheet);
+      border: 1px solid var(--border-strong);
+    }
+
+    .rank-chip.emperor {
+      background: #c28e0e;
+      color: #ffffff;
+      border-color: #a67605;
+    }
+
+    .rank-arrow {
+      color: var(--text-faint);
+      font-weight: 700;
+    }
+
+    /* 2-Column & 3-Column Info Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .info-card {
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .info-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-card p,
+    .info-card ul {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    .info-card ul {
+      padding-left: 18px;
+    }
+
+    .callout-box {
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      font-size: 0.89rem;
+      margin-bottom: 14px;
+    }
+
+    /* ==========================================================================
+       8. Minerals Table Icon Thumbnails (Section 8)
+       ========================================================================== */
+    .mineral-thumb-wrap {
+      width: 60px;
+      height: 60px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .mineral-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+    }
+
+    /* ==========================================================================
+       9. NPC Filter Tabs & Profile Cards (Section 9)
+       ========================================================================== */
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .filter-tab {
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .filter-tab:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .filter-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .npc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .npc-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-sheet);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .npc-card.hidden {
+      display: none;
+    }
+
+    .npc-top {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .npc-avatar {
+      width: 84px;
+      height: 104px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      object-position: top center;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-sheet);
+      cursor: zoom-in;
+    }
+
+    .npc-head-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .npc-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .npc-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .npc-meta-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    .npc-meta-list li {
+      margin-bottom: 2px;
+    }
+
+    .npc-meta-list strong {
+      color: var(--text-main);
+      margin-right: 4px;
+    }
+
+    .npc-quote {
+      margin: 0;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-style: italic;
+      color: var(--text-main);
+      background: var(--bg-sheet);
+      border-left: 3px solid var(--accent);
+      margin: 10px 12px 12px;
+      background: var(--bg-quote);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    /* ==========================================================================
+       10. Location Cards (Section 10)
+       ========================================================================== */
+    .loc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .loc-card {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      align-items: center;
+    }
+
+    .loc-img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      cursor: zoom-in;
+      background: var(--bg-sheet);
+    }
+
+    .loc-content h4 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .loc-content p {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--text-muted);
+    }
+
+    .loc-sub-group {
+      margin-left: 22px;
+      padding-left: 14px;
+      border-left: 2px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .loc-sub-group .loc-card {
+      grid-template-columns: 180px minmax(0, 1fr);
+      background: var(--bg-sheet);
+    }
+
+    /* ==========================================================================
+       11. Incident Glitch Box & Shutdown Warning Banner (Sections 11 & 12)
+       ========================================================================== */
+    .incident-box {
+      position: relative;
+      padding: 16px 18px;
+      border: 1px solid #495057;
+      border-left: 5px solid #212529;
+      border-radius: var(--radius-sm);
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.02),
+        rgba(0, 0, 0, 0.02) 2px,
+        transparent 2px,
+        transparent 4px
+      ), var(--bg-subtle);
+      box-shadow: -2px 0 0 rgba(255, 0, 80, 0.25), 2px 0 0 rgba(0, 220, 255, 0.25);
+    }
+
+    [data-theme="dark"] .incident-box {
+      border-color: #6c757d;
+      border-left-color: #e6e8eb;
+    }
+
+    .incident-title {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shutdown-banner {
+      padding: 16px 18px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-left: 5px solid var(--danger);
+      border-radius: var(--radius-sm);
+    }
+
+    .shutdown-banner h4 {
+      margin: 0 0 6px;
+      color: var(--danger);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .shutdown-banner p {
+      margin: 0;
+      font-size: 0.91rem;
+    }
+
+    /* ==========================================================================
+       12. Highlight Pulse Animation, Floating Buttons & Lightbox Modal
+       ========================================================================== */
+    @keyframes highlightPulse {
+      0% {
+        box-shadow: 0 0 0 0 var(--accent-glow);
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(0, 164, 149, 0.15);
+        border-color: var(--accent);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(0, 164, 149, 0);
+      }
+    }
+
+    .highlight-flash {
+      animation: highlightPulse 1.8s ease-out;
+    }
+
+    .floating-controls {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .float-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-sheet);
+      color: var(--text-main);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .float-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .mobile-toc-btn {
+      display: none;
+    }
+
+    /* Mobile TOC Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 250;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 480px;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: var(--bg-sheet);
+      border-radius: 14px 14px 0 0;
+      padding: 18px 20px 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Lightbox Image Viewer */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      max-width: 92vw;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 78vh;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      color: #f1f3f5;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-close:hover {
+      background: var(--accent);
+    }
+
+    /* Footer */
+    .wiki-footer {
+      max-width: 1280px;
+      margin: 0 auto 36px;
+      padding: 0 16px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-faint);
+    }
+
+    /* ==========================================================================
+       13. Responsive Breakpoints
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .wiki-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .wiki-sidebar {
+        display: none;
+      }
+      .mobile-toc-btn {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .infobox {
+        order: -1;
+      }
+      .npc-grid,
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .loc-card,
+      .loc-sub-group .loc-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .loc-sub-group {
+        margin-left: 10px;
+        padding-left: 10px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .wiki-sheet {
+        padding: 18px 14px 32px;
+      }
+      .doc-title {
+        font-size: 1.6rem;
+      }
+      .brand-badge {
+        display: none;
+      }
+      .theme-label {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY TOP HEADER (Brand + Live Search + Theme Toggle)
+       ======================================================================== -->
+  <header class="wiki-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="아르케위키 홈">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          <circle cx="12" cy="9.5" r="2.2"></circle>
+        </svg>
+        <span>아르케위키</span>
+        <span class="brand-badge">게임 백과</span>
+      </a>
+
+      <div class="search-wrap" role="search">
+        <input type="search" id="wikiSearch" class="search-input" placeholder="문단, NPC, 광물, 장소 검색..." autocomplete="off" aria-label="위키 문서 내 검색">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <div id="searchDropdown" class="search-dropdown" role="listbox" aria-label="검색 결과"></div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="themeToggle" class="theme-btn" aria-label="라이트/다크 모드 전환">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span class="theme-label" id="themeLabel">다크</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN WIKI LAYOUT (Article Sheet + Sticky Right Quick-TOC)
+       ======================================================================== -->
+  <div class="wiki-layout" id="top">
+    <main>
+      <article class="wiki-sheet">
+        <!-- Category Bar -->
+        <nav class="category-bar" aria-label="문서 분류">
+          <strong>분류:</strong>
+          <span class="cat-tag">아르케디온</span> |
+          <span class="cat-tag">판타지 RPG</span> |
+          <span class="cat-tag">게임 백과</span> |
+          <span class="cat-tag">서비스 종료 위기 게임</span>
+        </nav>
+
+        <!-- Document Title -->
+        <header class="doc-title-row">
+          <h1 class="doc-title">아르케디온<span class="doc-subtitle">Arkedion</span></h1>
+          <span class="doc-meta">최근 수정 시각: 제국력 510년</span>
+        </header>
+
+        <!-- Namuwiki-style Top Notice Banner -->
+        <aside class="notice-banner" aria-label="문서 안내">
+          <span aria-hidden="true">⚠️</span>
+          <div>
+            이 문서는 <strong>아르케디온</strong>의 세계관, 시스템, NPC 및 지역 정보를 정리한 공식 백과 문서입니다.<br>
+            ※ 현재 정체불명의 노이즈 현상으로 인해 <a href="#sec-12" class="jump-link"><strong>12. 섭종</strong></a> 위기에 처해 있습니다.
+          </div>
+        </aside>
+
+        <!-- Hero Two-Column: TOC + Game Profile Infobox -->
+        <div class="hero-grid">
+          <nav class="toc-box" aria-label="목차">
+            <h2 class="toc-title">목차</h2>
+            <ol class="toc-list">
+              <li><a href="#sec-1" class="jump-link"><span class="toc-num">1.</span> 기본 정보</a></li>
+              <li><a href="#sec-2" class="jump-link"><span class="toc-num">2.</span> 사회·경제</a></li>
+              <li><a href="#sec-3" class="jump-link"><span class="toc-num">3.</span> 문화·기술</a></li>
+              <li><a href="#sec-4" class="jump-link"><span class="toc-num">4.</span> 마법·신성력·이능력</a></li>
+              <li><a href="#sec-5" class="jump-link"><span class="toc-num">5.</span> 종교·주요 세력·주변 국가</a></li>
+              <li><a href="#sec-6" class="jump-link"><span class="toc-num">6.</span> 역사</a></li>
+              <li><a href="#sec-7" class="jump-link"><span class="toc-num">7.</span> 몬스터·펫</a></li>
+              <li><a href="#sec-8" class="jump-link"><span class="toc-num">8.</span> 광물</a></li>
+              <li><a href="#sec-9" class="jump-link"><span class="toc-num">9.</span> NPC</a></li>
+              <li>
+                <a href="#sec-10" class="jump-link"><span class="toc-num">10.</span> 장소</a>
+                <ol class="toc-sublist">
+                  <li><a href="#loc-1" class="jump-link"><span class="toc-num">10.1.</span> 마을 (상점·대장간·감정소·길드)</a></li>
+                  <li><a href="#loc-2" class="jump-link"><span class="toc-num">10.2.</span> 대성당</a></li>
+                  <li><a href="#loc-3" class="jump-link"><span class="toc-num">10.3.</span> 황궁</a></li>
+                  <li><a href="#loc-4" class="jump-link"><span class="toc-num">10.4.</span> 마탑</a></li>
+                  <li><a href="#loc-5" class="jump-link"><span class="toc-num">10.5.</span> 광산</a></li>
+                  <li><a href="#loc-6" class="jump-link"><span class="toc-num">10.6.</span> 던전</a></li>
+                </ol>
+              </li>
+              <li><a href="#sec-11" class="jump-link"><span class="toc-num">11.</span> 사건사고</a></li>
+              <li><a href="#sec-12" class="jump-link"><span class="toc-num">12.</span> 섭종</a></li>
+            </ol>
+          </nav>
+
+          <!-- Game Profile Infobox -->
+          <aside class="infobox" aria-label="아르케디온 게임 프로필">
+            <div class="infobox-header">아르케디온 (Arkedion)</div>
+            <img
+              src="https://i.imgur.com/3fxsRwy.png"
+              alt="아르케디온 메인 배경 이미지"
+              class="infobox-banner zoomable"
+              referrerpolicy="no-referrer"
+              onerror="this.src='https://placehold.co/800x450/00a495/ffffff?text=Arkedion+Main+Banner'"
+            >
+            <table class="infobox-table">
+              <tbody>
+                <tr>
+                  <th>장르</th>
+                  <td>판타지 오픈월드 RPG</td>
+                </tr>
+                <tr>
+                  <th>한줄 소개</th>
+                  <td>몬스터를 토벌하고, 채굴과 수집, 펫 육성 등을 통해 재화를 벌고 레벨업하는 RPG 게임</td>
+                </tr>
+                <tr>
+                  <th>배경 연도</th>
+                  <td>제국력 510년</td>
+                </tr>
+                <tr>
+                  <th>통치 체제</th>
+                  <td>절대군주제 (체르바인 황가)</td>
+                </tr>
+                <tr>
+                  <th>주요 화폐</th>
+                  <td>온 (ON)</td>
+                </tr>
+                <tr>
+                  <th>서비스 상태</th>
+                  <td><span class="badge badge-danger">유령 게임 / 섭종 위기</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </aside>
+        </div>
+
+        <!-- Overview Quote -->
+        <blockquote class="wiki-quote">
+          <strong>아르케디온(Arkedion)</strong>은 몬스터를 토벌하고, 채굴과 수집, 펫 육성 등을 통해 재화를 벌고 레벨업하는 RPG 게임이다.
+        </blockquote>
+
+        <!-- ==================================================================
+             SECTION 1: 기본 정보
+             ================================================================== -->
+        <section class="wiki-section" id="sec-1" data-search="기본 정보 연도 510년 영토 아스테리아 아르테인 아인슈엔 절대군주제 종족 인간 수인 마력 화폐 온 ON 소득 수명 132세">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">1.</span> 기본 정보
+          </h2>
+          <div class="section-body">
+            <div class="table-wrap">
+              <table class="wiki-table">
+                <tbody>
+                  <tr>
+                    <th class="row-head">현재 연도</th>
+                    <td><strong>510년</strong></td>
+                  </tr>
+                  <tr>
+                    <th class="row-head">위치·영토</th>
+                    <td>지도 서남부(면적 약 100만~300만 km²). 주변국 <strong>아스테리아 · 아르테인 · 아인슈엔</strong>과 인접해 있다.</td>
+                  </tr>
+                  <tr>
+                    <th class="row-head">통치·영토 배치</th>
+                    <td><strong>절대군주제</strong>. 수도 아르케디온을 중심으로 외곽에 주거지, 마물 출몰지, 던전, 광산이 분포한다.</td>
+                  </tr>
+                  <tr>
+                    <th class="row-head">주요 종족·특성</th>
+                    <td><strong>인간 · 수인</strong> (마력 존재)</td>
+                  </tr>
+                  <tr>
+                    <th class="row-head">화폐·소득</th>
+                    <td>화폐 단위 <strong>온(ON)</strong> / 국민 평균 소득 <strong>300온</strong> (표준편차 130온)</td>
+                  </tr>
+                  <tr>
+                    <th class="row-head">평균 수명</th>
+                    <td>약 <strong>132세</strong> (신분이 높을수록 수명이 증가하는 경향)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 2: 사회·경제
+             ================================================================== -->
+        <section class="wiki-section" id="sec-2" data-search="사회 경제 신분 황제 대공 공작 후작 백작 자작 남작 평민 치안 근위대 교육 산업 교역 무기 보석 금융 투자 보증기관 사기 부동산 월세 매매 토지">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">2.</span> 사회·경제
+          </h2>
+          <div class="section-body">
+            <h3 class="sub-heading"><span class="sec-num">2.1.</span> 신분 계급도</h3>
+            <div class="hierarchy-flow" aria-label="신분 계급 순서">
+              <span class="rank-chip emperor">황제</span>
+              <span class="rank-arrow">&gt;</span>
+              <span class="rank-chip">대공</span>
+              <span class="rank-arrow">&gt;</span>
+              <span class="rank-chip">공작</span>
+              <span class="rank-arrow">&gt;</span>
+              <span class="rank-chip">후작</span>
+              <span class="rank-arrow">&gt;</span>
+              <span class="rank-chip">백작</span>
+              <span class="rank-arrow">&gt;</span>
+              <span class="rank-chip">자작</span>
+              <span class="rank-arrow">&gt;</span>
+              <span class="rank-chip">남작</span>
+              <span class="rank-arrow">&gt;</span>
+              <span class="rank-chip">평민</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="info-card">
+                <h4>🛡️ 치안·교육</h4>
+                <p>치안은 보통 수준이며 수도는 <strong>근위대</strong>가 순찰한다. 의무·기본교육 제도는 부재하며, 귀족 계층은 개인 교사를 고용해 교육한다.</p>
+              </div>
+              <div class="info-card">
+                <h4>⚔️ 산업·교역</h4>
+                <p><strong>무기·전투·보석</strong> 산업이 중심이다. 수입 우세 구조이며 우호국과만 교역한다.</p>
+              </div>
+              <div class="info-card">
+                <h4>💰 금융·투자</h4>
+                <p>은행 예금·대출 및 주식시장이 부재하다. 개인 간 금전거래(보증기관 존재)와 개별 투자는 가능하나 정보 불균형과 <strong>사기 위험</strong>이 높다.</p>
+              </div>
+              <div class="info-card">
+                <h4>🏠 부동산</h4>
+                <p>월세와 매매는 가능하나 투자는 비활성화되어 있다. 토지 거래는 주로 귀족 계층을 중심으로 이루어진다.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 3: 문화·기술
+             ================================================================== -->
+        <section class="wiki-section" id="sec-3" data-search="문화 기술 의복 건축 귀족 구역 평민 구역 음식 스튜 몬스터 고기 예술 오락 인상주의 유화 주점 도박장 의료 외상 내상 이동 마차 마력 이동장치 통신 전서구 마법구슬 무기 검 활 마법">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">3.</span> 문화·기술
+          </h2>
+          <div class="section-body">
+            <div class="table-wrap">
+              <table class="wiki-table">
+                <tbody>
+                  <tr>
+                    <th class="row-head">의복</th>
+                    <td>중세풍 가죽·천·금속 장식, 겹옷과 유려한 옷자락이 특징이다. 귀족은 고급 원단·보석·다층 의복을 선호한다.</td>
+                  </tr>
+                  <tr>
+                    <th class="row-head">건축</th>
+                    <td>
+                      주요 랜드마크 건물을 제외하면 대부분 1~3층 규모로 지어진다.<br>
+                      • <strong>귀족 구역:</strong> 첨탑, 뾰족 아치, 석벽, 정교한 조각<br>
+                      • <strong>평민 구역:</strong> 붉은 벽돌, 자연석, 목재, 경사 지붕
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="row-head">음식</th>
+                    <td>스튜, 동물·몬스터 고기, 채집 열매 및 식물</td>
+                  </tr>
+                  <tr>
+                    <th class="row-head">예술·오락</th>
+                    <td><strong>인상주의 유화</strong>가 유행하고 있다. 주점과 합법 도박장이 활성화되어 있으며, 불법 도박장도 별도로 존재한다.</td>
+                  </tr>
+                  <tr>
+                    <th class="row-head">의료</th>
+                    <td>외상 치료 기술은 발달했으나, <strong>내상 전문 의료인</strong>은 희소하다.</td>
+                  </tr>
+                  <tr>
+                    <th class="row-head">이동·통신·무기</th>
+                    <td>
+                      • <strong>이동:</strong> 마차, 말, 마력 이동장치(고가)<br>
+                      • <strong>통신:</strong> 편지, 전서구, 마법구슬(고가)<br>
+                      • <strong>무기:</strong> 검, 활, 마법
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 4: 마법·신성력·이능력
+             ================================================================== -->
+        <section class="wiki-section" id="sec-4" data-search="마법 신성력 이능력 마나 심장 적색 전투 황색 지식 청색 방어 녹색 치료 하늘색 분홍색 마탑주 수인 혼혈 마나 과잉 폭주 결핍 감소증">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">4.</span> 마법·신성력·이능력
+          </h2>
+          <div class="section-body">
+            <div class="callout-box">
+              <strong>공통 원리:</strong> 모든 능력은 체내 마나를 기반으로 발동한다. 마력이나 신성력을 과사용할 경우 <strong>심장 및 신체에 큰 부담</strong>이 가해진다.
+            </div>
+
+            <h3 class="sub-heading"><span class="sec-num">4.1.</span> 마법 색상 및 규칙</h3>
+            <div class="table-wrap">
+              <table class="wiki-table">
+                <thead>
+                  <tr>
+                    <th>구분</th>
+                    <th>색상</th>
+                    <th>주요 특성 / 보유자</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td rowspan="4" style="text-align:center;font-weight:700;">4대 보편 색상</td>
+                    <td style="text-align:center;"><span class="badge badge-red">적색</span></td>
+                    <td>전투 특화</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;"><span class="badge badge-amber">황색</span></td>
+                    <td>지식 특화</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;"><span class="badge badge-blue">청색</span></td>
+                    <td>방어 특화</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;"><span class="badge badge-green">녹색</span></td>
+                    <td>치료 특화</td>
+                  </tr>
+                  <tr>
+                    <td rowspan="2" style="text-align:center;font-weight:700;">희귀 색상</td>
+                    <td style="text-align:center;"><span class="badge badge-sky">하늘색</span></td>
+                    <td><a href="#npc-cielvern" class="jump-link"><strong>마탑주 (시엘베른 오르퀴스트)</strong></a> 등</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;"><span class="badge badge-pink">분홍색</span></td>
+                    <td><a href="#npc-niveli" class="jump-link"><strong>마탑주 측근 (니벨리 아르케트)</strong></a> 등</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin:0 0 14px;font-size:0.89rem;color:var(--text-muted);">
+              ※ <strong>마법 규칙:</strong> 4대 색상이 보편화되어 있으며, 비특화 마법도 사용할 수는 있으나 특화 마법에 비해 효율이 떨어진다.
+            </p>
+
+            <div class="grid-3">
+              <div class="info-card">
+                <h4>✨ 신성력</h4>
+                <p>마법과 <strong>공존이 불가능</strong>하며, 주로 강력한 치료 능력에 한정되어 발현된다.</p>
+              </div>
+              <div class="info-card">
+                <h4>🐾 이능력</h4>
+                <p>수인 및 혼혈에게 극히 드물게 발현된다. 마력을 기반으로 하며 부작용이 따를 수 있다.</p>
+              </div>
+              <div class="info-card">
+                <h4>⚠️ 선천적 이상</h4>
+                <p>희귀 사례로 <strong>마나 과잉(폭주)</strong> 및 <strong>결핍(감소증·사망)</strong>이 발생하며, 공식 치료법은 부재하다.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 5: 종교·주요 세력·주변 국가
+             ================================================================== -->
+        <section class="wiki-section" id="sec-5" data-search="종교 에델리아교 아델리아 성녀 주요 세력 황실 마탑 대성당 주변 국가 아르테인 아인슈엔 아스테리아">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">5.</span> 종교·주요 세력·주변 국가
+          </h2>
+          <div class="section-body">
+            <h3 class="sub-heading"><span class="sec-num">5.1.</span> 종교 — 에델리아교</h3>
+            <div class="info-card" style="margin-bottom:14px;">
+              <p><strong>아델리아 신</strong>을 숭배하는 종교. 성녀의 능력을 기반으로 다수의 신도를 확보했다. 황실과 공식적으로 협력하고 있으나, 독자적인 지지층과 후원 세력을 보유한 귀족 사회의 주요 정치 세력이기도 하다.</p>
+            </div>
+
+            <h3 class="sub-heading"><span class="sec-num">5.2.</span> 제국 내 3대 주요 세력</h3>
+            <div class="grid-3">
+              <div class="info-card">
+                <h4>👑 황실</h4>
+                <p>강력한 황권과 정치 실권을 보유하고 있으며 지배력이 안정적이다.</p>
+              </div>
+              <div class="info-card">
+                <h4>🔮 마탑</h4>
+                <p>황실과 <strong>공개적으로 대립</strong> 중이다. 압도적인 마력으로 인해 황실도 함부로 간섭할 수 없다.</p>
+              </div>
+              <div class="info-card">
+                <h4>⛪ 대성당</h4>
+                <p>신성력을 활용한 구호 활동으로 선의의 이미지를 형성하여 강력한 국민적 지지를 확보했다.</p>
+              </div>
+            </div>
+
+            <h3 class="sub-heading"><span class="sec-num">5.3.</span> 주변 국가</h3>
+            <div class="table-wrap">
+              <table class="wiki-table">
+                <thead>
+                  <tr>
+                    <th>국가명</th>
+                    <th>주요 특징</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="text-align:center;font-weight:700;">아르테인</td>
+                    <td>무역, 군사력, 이종족</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;font-weight:700;">아인슈엔</td>
+                    <td>마법, 마도공학, 교역국</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;font-weight:700;">아스테리아</td>
+                    <td>교육, 희귀 재료, 독특한 물품</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 6: 역사
+             ================================================================== -->
+        <section class="wiki-section" id="sec-6" data-search="역사 건국 190년 201년 분열 발테리온 에르하르트 카이제른 레브하르트 체르바인 역대 황제">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">6.</span> 역사
+          </h2>
+          <div class="section-body">
+            <div class="info-card" style="margin-bottom:14px;">
+              <h4>📜 건국과 4대 제국 분열</h4>
+              <p><strong>190년경</strong> 건국되었으며 <strong>201년</strong> 초대 황제가 즉위했다. 과거 아인슈엔·아르테인·아스테리아와 단일 국가였으나 잦은 전쟁으로 4개 제국으로 분열되었다. 전쟁 세대가 사망한 이후 현재는 갈등이 완화된 상태다.</p>
+            </div>
+
+            <h3 class="sub-heading"><span class="sec-num">6.1.</span> 역대 황제 계보</h3>
+            <div class="table-wrap">
+              <table class="wiki-table">
+                <thead>
+                  <tr>
+                    <th>대수</th>
+                    <th>재위 기간</th>
+                    <th>황제명</th>
+                    <th>비고</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="text-align:center;">제1대</td>
+                    <td style="text-align:center;">201년 ~ 282년</td>
+                    <td><strong>발테리온</strong></td>
+                    <td>초대 황제</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;">제2대</td>
+                    <td style="text-align:center;">282년 ~ 392년</td>
+                    <td><strong>에르하르트</strong></td>
+                    <td>-</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;">제3대</td>
+                    <td style="text-align:center;">392년 ~ 501년</td>
+                    <td><strong>카이제른</strong></td>
+                    <td>-</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;"><span class="badge badge-gold">제4대 (현)</span></td>
+                    <td style="text-align:center;">501년 ~ 현재</td>
+                    <td><a href="#npc-revhardt" class="jump-link"><strong>레브하르트 체르바인</strong></a></td>
+                    <td>34세 (25세 즉위)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 7: 몬스터·펫
+             ================================================================== -->
+        <section class="wiki-section" id="sec-7" data-search="몬스터 펫 애완용 등급 SS S A B C D E F px 그랜드마스터 비마물형 마물형 슬라임 대왕버섯 드래곤 해골 마력 주입">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">7.</span> 몬스터·펫
+          </h2>
+          <div class="section-body">
+            <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-muted);">
+              몬스터는 <strong>F·E·D·C·B·A·S·SS급</strong>으로 구분되며, 등급이 높을수록 강력하고 처치 시 드롭하는 <strong>px</strong>가 증가한다(개체별 편차 존재).
+            </p>
+            <div class="table-wrap">
+              <table class="wiki-table">
+                <thead>
+                  <tr>
+                    <th>등급</th>
+                    <th>드롭 px</th>
+                    <th>특징</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="text-align:center;"><span class="badge badge-danger">SS급</span></td>
+                    <td style="text-align:center;font-weight:700;">200px↑ (상한 미상)</td>
+                    <td>희귀종. <strong>그랜드마스터 2명</strong>이 덤벼도 고전할 수 있는 최상위 개체</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;"><span class="badge badge-purple">S~A급</span></td>
+                    <td style="text-align:center;font-weight:700;">50~100px</td>
+                    <td>강력한 특수 능력 보유</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;"><span class="badge badge-blue">B~C급</span></td>
+                    <td style="text-align:center;font-weight:700;">20~50px</td>
+                    <td>개체 능력에 따라 토벌 난이도 변동</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;"><span class="badge badge-green">D~E급</span></td>
+                    <td style="text-align:center;font-weight:700;">3~10px</td>
+                    <td>초보자용 사냥감 (숙련자가 사냥을 양보하는 사례 존재)</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;"><span class="badge badge-gray">F급</span></td>
+                    <td style="text-align:center;font-weight:700;">1~2px</td>
+                    <td>최하위 개체. 비공격성 개체는 애완용으로 사육 가능</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div class="info-card">
+                <h4>👾 몬스터 분류</h4>
+                <ul>
+                  <li><strong>비마물형:</strong> 주로 D~F급 (슬라임, 대왕버섯 등) / 마력 사용 불가</li>
+                  <li><strong>마물형:</strong> 주로 B~SS급 (드래곤, 해골, 무정형 마력 덩어리 등) / 마력 보유</li>
+                </ul>
+              </div>
+              <div class="info-card">
+                <h4>🐾 펫 vs 애완용 (기준: 마력 주입 성장·강화)</h4>
+                <ul>
+                  <li><strong>펫:</strong> 마력 주입으로 성장·강화 가능 (주로 C급 이상)</li>
+                  <li><strong>애완용:</strong> 마력 주입 강화 불가 (비공격성 몬스터)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 8: 광물
+             ================================================================== -->
+        <section class="wiki-section" id="sec-8" data-search="광물 채굴 석탄 철광석 은광석 미스릴 마나석 아다만타이트 흔함 보통 희귀 매우 희귀 전설급">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">8.</span> 광물
+          </h2>
+          <div class="section-body">
+            <div class="table-wrap">
+              <table class="wiki-table">
+                <thead>
+                  <tr>
+                    <th>아이콘</th>
+                    <th>광물명</th>
+                    <th>희귀도</th>
+                    <th>채굴 심도</th>
+                    <th>발견율</th>
+                    <th>가치 (px)</th>
+                    <th>주요 용도 및 특징</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="mineral-thumb-wrap">
+                        <img src="https://i.imgur.com/vcGcTrz.png" alt="석탄 아이콘" class="mineral-thumb zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/64x64/343a40/ffffff?text=Coal'">
+                      </div>
+                    </td>
+                    <td style="text-align:center;font-weight:700;">석탄</td>
+                    <td style="text-align:center;"><span class="badge badge-gray">흔함</span></td>
+                    <td style="text-align:center;">0~100m</td>
+                    <td style="text-align:center;">85%</td>
+                    <td style="text-align:center;font-weight:700;">0.2px</td>
+                    <td>연료·난방·제련</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="mineral-thumb-wrap">
+                        <img src="https://i.imgur.com/1GXuifo.png" alt="철광석 아이콘" class="mineral-thumb zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/64x64/8d5524/ffffff?text=Iron'">
+                      </div>
+                    </td>
+                    <td style="text-align:center;font-weight:700;">철광석</td>
+                    <td style="text-align:center;"><span class="badge badge-gray">흔함</span></td>
+                    <td style="text-align:center;">50~300m</td>
+                    <td style="text-align:center;">70%</td>
+                    <td style="text-align:center;font-weight:700;">1px</td>
+                    <td>기본 무기·방어구 제작</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="mineral-thumb-wrap">
+                        <img src="https://i.imgur.com/CYLy6Ui.png" alt="은광석 아이콘" class="mineral-thumb zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/64x64/868e96/ffffff?text=Silver'">
+                      </div>
+                    </td>
+                    <td style="text-align:center;font-weight:700;">은광석</td>
+                    <td style="text-align:center;"><span class="badge badge-teal">보통</span></td>
+                    <td style="text-align:center;">200~600m</td>
+                    <td style="text-align:center;">40%</td>
+                    <td style="text-align:center;font-weight:700;">5px</td>
+                    <td>마력 전도율↑</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="mineral-thumb-wrap">
+                        <img src="https://i.imgur.com/oN2Xmev.png" alt="미스릴 아이콘" class="mineral-thumb zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/64x64/339af0/ffffff?text=Mithril'">
+                      </div>
+                    </td>
+                    <td style="text-align:center;font-weight:700;">미스릴</td>
+                    <td style="text-align:center;"><span class="badge badge-blue">희귀</span></td>
+                    <td style="text-align:center;">500~1,200m</td>
+                    <td style="text-align:center;">15%</td>
+                    <td style="text-align:center;font-weight:700;">25px</td>
+                    <td>경량·고강도·마력 친화</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="mineral-thumb-wrap">
+                        <img src="https://i.imgur.com/vd1FAQJ.png" alt="마나석 아이콘" class="mineral-thumb zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/64x64/7950f2/ffffff?text=Mana'">
+                      </div>
+                    </td>
+                    <td style="text-align:center;font-weight:700;">마나석</td>
+                    <td style="text-align:center;"><span class="badge badge-purple">매우 희귀</span></td>
+                    <td style="text-align:center;">800~1,800m</td>
+                    <td style="text-align:center;">5%</td>
+                    <td style="text-align:center;font-weight:700;">100px</td>
+                    <td>마력 저장·방출, 마도구 동력원</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="mineral-thumb-wrap">
+                        <img src="https://i.imgur.com/28jrkfQ.png" alt="아다만타이트 아이콘" class="mineral-thumb zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/64x64/c28e0e/ffffff?text=Adam'">
+                      </div>
+                    </td>
+                    <td style="text-align:center;font-weight:700;">아다만타이트</td>
+                    <td style="text-align:center;"><span class="badge badge-gold">전설급</span></td>
+                    <td style="text-align:center;">1,500m↑</td>
+                    <td style="text-align:center;">0.5%</td>
+                    <td style="text-align:center;font-weight:700;">500px</td>
+                    <td>최고급 고강도 광물, 고위 장비</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 9: NPC (with Filter Tabs)
+             ================================================================== -->
+        <section class="wiki-section" id="sec-9" data-search="NPC 인물 캐릭터 황제 대장장이 상점주 감정소 길드장 여행자 정보상 마탑주 조수 교황 성녀">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">9.</span> NPC
+          </h2>
+          <div class="section-body">
+            <div class="filter-tabs" role="tablist" aria-label="NPC 소속 필터">
+              <button type="button" class="filter-tab active" data-filter="all">전체 (12)</button>
+              <button type="button" class="filter-tab" data-filter="황실">황실 (1)</button>
+              <button type="button" class="filter-tab" data-filter="마을·길드">마을·길드 (7)</button>
+              <button type="button" class="filter-tab" data-filter="마탑">마탑 (2)</button>
+              <button type="button" class="filter-tab" data-filter="대성당">대성당 (2)</button>
+            </div>
+
+            <div class="npc-grid" id="npcGrid">
+              <!-- 1. 레브하르트 체르바인 -->
+              <article class="npc-card" id="npc-revhardt" data-group="황실" data-search="레브하르트 체르바인 황제 황금색 장벽 검">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/gojzp84.png" alt="레브하르트 체르바인" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/c28e0e/ffffff?text=Revhardt'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">레브하르트 체르바인</h3>
+                      <span class="badge badge-gold">황제</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 34세 · 남성 / 인간</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-gold">황금색</span> 강력한 장벽·검 생성</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"좋아, 그리하게. 결과도 감당할 수 있다면."</blockquote>
+              </article>
+
+              <!-- 2. 토르벤 그룸하르트 -->
+              <article class="npc-card" id="npc-torben" data-group="마을·길드" data-search="토르벤 그룸하르트 곰 수인 대장장이 플래티넘 적색 화염 무기 제작">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/du93ltt.png" alt="토르벤 그룸하르트" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/e03131/ffffff?text=Torben'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">토르벤 그룸하르트</h3>
+                      <span class="badge badge-red">대장장이</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 31세 · 남성 / 곰 수인</li>
+                      <li><strong>직책:</strong> 대장장이 (길드 플래티넘 티어)</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-red">적색</span> 화염 특화·공격 및 무기 제작</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"건들지마라 다친다."</blockquote>
+              </article>
+
+              <!-- 3. 메르시아 벨퀴트 -->
+              <article class="npc-card" id="npc-mersia" data-group="마을·길드" data-search="메르시아 벨퀴트 상점주 실버 티어 녹색 치료">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/QQjtiwZ.png" alt="메르시아 벨퀴트" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/2b8a3e/ffffff?text=Mersia'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">메르시아 벨퀴트</h3>
+                      <span class="badge badge-green">상점주</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 41세 · 여성 / 인간</li>
+                      <li><strong>직책:</strong> 상점주 (길드 실버 티어)</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-green">녹색</span> 간단한 치료</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"없는 물건 빼곤 다 있답니다?"</blockquote>
+              </article>
+
+              <!-- 4. 오드리크 펠젠하임 -->
+              <article class="npc-card" id="npc-audric" data-group="마을·길드" data-search="오드리크 펠젠하임 감정소 주인 황색 물품 분석">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/c6EDWTl.png" alt="오드리크 펠젠하임" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/e67700/ffffff?text=Audric'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">오드리크 펠젠하임</h3>
+                      <span class="badge badge-amber">감정소 주인</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 70세 · 남성 / 인간</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-amber">황색</span> 물품 분석 특화</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"이 마을에서 내가 제일 값을 쳐준다는걸 알아두게"</blockquote>
+              </article>
+
+              <!-- 5. 시그렌 아켈리츠 -->
+              <article class="npc-card" id="npc-sigren" data-group="마을·길드" data-search="시그렌 아켈리츠 붉은 사자 길드장 주황색 화염구 화염검">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/OR1Z2qk.png" alt="시그렌 아켈리츠" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/e8590c/ffffff?text=Sigren'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">시그렌 아켈리츠</h3>
+                      <span class="badge badge-red">붉은 사자 길드장</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 35세 · 남성 / 인간</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-amber">주황색</span> 100℃ 화염구·화염검</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"오, 제법인데? 난 그 정도는 열일곱에 했지만."</blockquote>
+              </article>
+
+              <!-- 6. 세르케트 아르휘젠 -->
+              <article class="npc-card" id="npc-serket" data-group="마을·길드" data-search="세르케트 아르휘젠 아이스 드래곤 길드장 청색 방어 공격 반사">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/B7NhyXv.png" alt="세르케트 아르휘젠" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/1971c2/ffffff?text=Serket'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">세르케트 아르휘젠</h3>
+                      <span class="badge badge-blue">아이스 드래곤 길드장</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 29세 · 여성 / 인간</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-blue">청색</span> 방어·공격 반사 특화</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"흥, 운이 좋았을 뿐이야."</blockquote>
+              </article>
+
+              <!-- 7. 루웬 벨퀴트 -->
+              <article class="npc-card" id="npc-ruwen" data-group="마을·길드" data-search="루웬 벨퀴트 골든 리트리버 수인 여행자 골드 티어 황색 지식 몬스터 토벌 치료">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/dj9Lzr9.png" alt="루웬 벨퀴트" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/e67700/ffffff?text=Ruwen'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">루웬 벨퀴트</h3>
+                      <span class="badge badge-gold">여행자</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 21세 · 남성 / 골든 리트리버 수인</li>
+                      <li><strong>직책:</strong> 여행자 (길드 골드 티어)</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-amber">황색</span> 지식 기반 몬스터 토벌·치료</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"저랑 같이 가요! 훨씬 재밌잖아요!"</blockquote>
+              </article>
+
+              <!-- 8. 세브릭스 오르펜 -->
+              <article class="npc-card" id="npc-sevrox" data-group="마을·길드" data-search="세브릭스 오르펜 거미 수인 정보상 유통 사업가 녹색 독 거미의 눈">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/ahx7xvv.png" alt="세브릭스 오르펜" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/2b8a3e/ffffff?text=Sevrox'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">세브릭스 오르펜</h3>
+                      <span class="badge badge-gray">정보상·유통 사업가</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 29세 · 남성 / 거미 수인</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-green">녹색</span> 독·거미의 눈으로 정보 수집</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"공짜로요? 손님, 생각보다 양심이 없으시네?"</blockquote>
+              </article>
+
+              <!-- 9. 시엘베른 오르퀴스트 -->
+              <article class="npc-card" id="npc-cielvern" data-group="마탑" data-search="시엘베른 오르퀴스트 마탑주 마법사 하늘색 공격 특화 마물 생성">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/nrSGIFZ.png" alt="시엘베른 오르퀴스트" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/0c8599/ffffff?text=Cielvern'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">시엘베른 오르퀴스트</h3>
+                      <span class="badge badge-sky">마탑주</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 불명 (30대 외모) · 남성 / 마법사 (인간 대비 마력 5배 이상)</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-sky">하늘색</span> 공격 특화·마물 생성 (B~F급)</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"시끄럽군. 입 좀 다물지."</blockquote>
+              </article>
+
+              <!-- 10. 니벨리 아르케트 -->
+              <article class="npc-card" id="npc-niveli" data-group="마탑" data-search="니벨리 아르케트 마탑주 조수 마법사 분홍색 거대 꽃덩굴 식물 성장">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/lAVFVI0.png" alt="니벨리 아르케트" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/c2255c/ffffff?text=Niveli'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">니벨리 아르케트</h3>
+                      <span class="badge badge-pink">마탑주 조수</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 24세 · 여성 / 마법사 (인간보다 월등한 마력)</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-pink">분홍색</span> 거대 꽃덩굴 공격·방어, 식물 성장</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"오늘은 아무것도 안 터뜨렸거든요! 칭찬해 주세요!"</blockquote>
+              </article>
+
+              <!-- 11. 엘제리온 베르사흐 -->
+              <article class="npc-card" id="npc-elzerion" data-group="대성당" data-search="엘제리온 베르사흐 교황 미혼 황색 역사 감지 지식 통찰">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/78y4Cyy.png" alt="엘제리온 베르사흐" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/e67700/ffffff?text=Elzerion'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">엘제리온 베르사흐</h3>
+                      <span class="badge badge-amber">교황</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 43세 · 남성 / 인간 (미혼)</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-amber">황색</span> 역사 감지·방대한 지식으로 초인적 통찰</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"신성은 결코 우리를 저버리지 않습니다."</blockquote>
+              </article>
+
+              <!-- 12. 오르셀리아 에스테른 -->
+              <article class="npc-card" id="npc-orcelia" data-group="대성당" data-search="오르셀리아 에스테른 성녀 신성력 치유 능력">
+                <div class="npc-top">
+                  <img src="https://i.imgur.com/MpSLXn7.png" alt="오르셀리아 에스테른" class="npc-avatar zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/160x200/00a495/ffffff?text=Orcelia'">
+                  <div class="npc-head-info">
+                    <div class="npc-name-row">
+                      <h3 class="npc-name">오르셀리아 에스테른</h3>
+                      <span class="badge badge-teal">성녀</span>
+                    </div>
+                    <ul class="npc-meta-list">
+                      <li><strong>나이/종족:</strong> 21세 · 여성 / 인간</li>
+                      <li><strong>속성/능력:</strong> <span class="badge badge-teal">신성력</span> 최강의 치유 능력</li>
+                    </ul>
+                  </div>
+                </div>
+                <blockquote class="npc-quote">"당신은 좋은 분이잖아요. 그런 행동은 다시 하지 않으셨으면 해요."</blockquote>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 10: 장소 (Clickable NPC links -> Section 9 Highlight)
+             ================================================================== -->
+        <section class="wiki-section" id="sec-10" data-search="장소 지역 마을 상점 대장간 감정소 길드 대성당 황궁 마탑 광산 던전">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">10.</span> 장소
+          </h2>
+          <div class="section-body">
+            <div class="loc-list">
+              <!-- 10.1. 마을 -->
+              <div class="loc-card" id="loc-1" data-search="마을 아르케디온 마을 동남쪽">
+                <img src="https://i.imgur.com/w9pcusA.png" alt="아르케디온 마을" class="loc-img zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/400x250/495057/ffffff?text=Village'">
+                <div class="loc-content">
+                  <h4><span class="sec-num">10.1.</span> 마을 <span class="badge badge-teal">아르케디온 동남쪽</span></h4>
+                  <p>아르케디온 마을. 상점, 대장간, 감정소, 길드 본부 등 모험가들의 생활 거점이 모여 있다.</p>
+                </div>
+              </div>
+
+              <!-- Sub-locations under 마을 -->
+              <div class="loc-sub-group">
+                <div class="loc-card" id="loc-1-1" data-search="상점 메르시아 벨퀴트 마을 남쪽">
+                  <img src="https://i.imgur.com/Yf67ydl.png" alt="상점" class="loc-img zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/360x225/2b8a3e/ffffff?text=Shop'">
+                  <div class="loc-content">
+                    <h4><span class="sec-num">10.1.1.</span> 상점 <span class="badge badge-gray">마을의 남쪽</span></h4>
+                    <p><a href="#npc-mersia" class="jump-link"><strong>메르시아 벨퀴트</strong></a>가 운영하는 상점.</p>
+                  </div>
+                </div>
+
+                <div class="loc-card" id="loc-1-2" data-search="대장간 토르벤 그룸하르트 마을 북쪽">
+                  <img src="https://i.imgur.com/1wzmWCX.png" alt="대장간" class="loc-img zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/360x225/e03131/ffffff?text=Blacksmith'">
+                  <div class="loc-content">
+                    <h4><span class="sec-num">10.1.2.</span> 대장간 <span class="badge badge-gray">마을의 북쪽</span></h4>
+                    <p><a href="#npc-torben" class="jump-link"><strong>토르벤 그룸하르트</strong></a>가 운영하는 대장간.</p>
+                  </div>
+                </div>
+
+                <div class="loc-card" id="loc-1-3" data-search="감정소 오드리크 펠젠하임 마을 서쪽">
+                  <img src="https://i.imgur.com/0S5Pgva.png" alt="감정소" class="loc-img zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/360x225/e67700/ffffff?text=Appraisal'">
+                  <div class="loc-content">
+                    <h4><span class="sec-num">10.1.3.</span> 감정소 <span class="badge badge-gray">마을 서쪽</span></h4>
+                    <p><a href="#npc-audric" class="jump-link"><strong>오드리크 펠젠하임</strong></a>이 운영하는 감정소.</p>
+                  </div>
+                </div>
+
+                <div class="loc-card" id="loc-1-4" data-search="길드 본부 마을 중앙 시그렌 아켈리츠 세르케트 아르휘젠">
+                  <img src="https://i.imgur.com/lELYh5u.png" alt="길드 본부" class="loc-img zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/360x225/00a495/ffffff?text=Guild'">
+                  <div class="loc-content">
+                    <h4><span class="sec-num">10.1.4.</span> 길드 <span class="badge badge-gray">마을의 중앙</span></h4>
+                    <p>마을의 중앙에 위치한 길드 본부. 일감을 찾고 파티에 들어가 던전 공략을 하는 등의 활동을 할 수 있다. (주요 길드장: <a href="#npc-sigren" class="jump-link"><strong>시그렌 아켈리츠</strong></a>, <a href="#npc-serket" class="jump-link"><strong>세르케트 아르휘젠</strong></a>)</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 10.2. 대성당 -->
+              <div class="loc-card" id="loc-2" data-search="대성당 엘제리온 베르사흐 오르셀리아 에스테른 고해성사 기도 치료">
+                <img src="https://i.imgur.com/U8PRE1Y.png" alt="대성당" class="loc-img zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/400x250/e67700/ffffff?text=Cathedral'">
+                <div class="loc-content">
+                  <h4><span class="sec-num">10.2.</span> 대성당 <span class="badge badge-teal">수도 권역</span></h4>
+                  <p><a href="#npc-elzerion" class="jump-link"><strong>엘제리온 베르사흐</strong></a>의 대성당. 고해성사를 하고 기도를 드릴 수 있으며 예쁜 성녀 <a href="#npc-orcelia" class="jump-link"><strong>오르셀리아 에스테른</strong></a>가 치료도 해준다.</p>
+                </div>
+              </div>
+
+              <!-- 10.3. 황궁 -->
+              <div class="loc-card" id="loc-3" data-search="황궁 체르바인 레브하르트 아르케디온 중앙">
+                <img src="https://i.imgur.com/QcxlUU9.png" alt="황궁" class="loc-img zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/400x250/c28e0e/ffffff?text=Palace'">
+                <div class="loc-content">
+                  <h4><span class="sec-num">10.3.</span> 황궁 <span class="badge badge-teal">아르케디온 중앙</span></h4>
+                  <p>체르바인 가문(<a href="#npc-revhardt" class="jump-link"><strong>레브하르트 체르바인</strong></a>)이 4대째 통치 중이다.</p>
+                </div>
+              </div>
+
+              <!-- 10.4. 마탑 -->
+              <div class="loc-card" id="loc-4" data-search="마탑 시엘베른 오르퀴스트 니벨리 아르케트 아르케디온 서쪽">
+                <img src="https://i.imgur.com/YcKuhCj.png" alt="마탑" class="loc-img zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/400x250/0c8599/ffffff?text=Magic+Tower'">
+                <div class="loc-content">
+                  <h4><span class="sec-num">10.4.</span> 마탑 <span class="badge badge-teal">아르케디온 서쪽</span></h4>
+                  <p><a href="#npc-cielvern" class="jump-link"><strong>시엘베른 오르퀴스트</strong></a>가 통치 중이다. (조수: <a href="#npc-niveli" class="jump-link"><strong>니벨리 아르케트</strong></a>)</p>
+                </div>
+              </div>
+
+              <!-- 10.5. 광산 -->
+              <div class="loc-card" id="loc-5" data-search="광산 광물 경험치 아르케디온 북쪽">
+                <img src="https://i.imgur.com/mjW24S0.png" alt="광산" class="loc-img zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/400x250/5c6670/ffffff?text=Mine'">
+                <div class="loc-content">
+                  <h4><span class="sec-num">10.5.</span> 광산 <span class="badge badge-teal">아르케디온 북쪽</span></h4>
+                  <p><a href="#sec-8" class="jump-link"><strong>광물</strong></a>을 캐고 경험치를 얻을 수 있다.</p>
+                </div>
+              </div>
+
+              <!-- 10.6. 던전 -->
+              <div class="loc-card" id="loc-6" data-search="던전 8층 경험치 효율 아르케디온 서남쪽">
+                <img src="https://i.imgur.com/5ghhXVa.png" alt="던전" class="loc-img zoomable" referrerpolicy="no-referrer" onerror="this.src='https://placehold.co/400x250/212529/ffffff?text=Dungeon'">
+                <div class="loc-content">
+                  <h4><span class="sec-num">10.6.</span> 던전 <span class="badge badge-teal">아르케디온 서남쪽</span></h4>
+                  <p>8층까지 있다. 제일 경험치를 올릴 수 있는 효율적인 루트 장소. (<a href="#sec-7" class="jump-link"><strong>몬스터</strong></a> 출현)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 11: 사건사고
+             ================================================================== -->
+        <section class="wiki-section" id="sec-11" data-search="사건사고 노이즈 도전과제 빨려 들어가 재접속 검정화면 커뮤니티">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">11.</span> 사건사고
+          </h2>
+          <div class="section-body">
+            <div class="incident-box">
+              <h3 class="incident-title">📺 정체불명의 '노이즈' 현상 및 접속 불능 사태</h3>
+              <p style="margin:0;font-size:0.91rem;">
+                어느 날부터 갑자기 게임 내에 정체불명의 <strong>노이즈</strong>가 발생하기 시작했다. 초기에는 플레이어들이 새로운 히든 도전과제인 줄 알고 다가갔다가 그대로 빨려 들어갔으며, 이후 재접속을 시도해도 끝없이 <strong>검정 화면</strong>만 보인다는 목격담과 제보가 커뮤니티에서 큰 화제가 되었다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 12: 섭종
+             ================================================================== -->
+        <section class="wiki-section" id="sec-12" data-search="섭종 서비스 종료 위기 망겜 유령게임 노이즈">
+          <h2 class="section-heading">
+            <span class="section-chevron" aria-hidden="true">▾</span>
+            <span class="sec-num">12.</span> 섭종
+          </h2>
+          <div class="section-body">
+            <div class="shutdown-banner">
+              <h4>🚨 [경고] 본 게임은 현재 서비스 종료 위기에 처해 있습니다.</h4>
+              <p>
+                현재 사실상 <strong>섭종 위기</strong> 상태이다. 정체불명의 노이즈 사태 이후 수많은 유저들이 노이즈에 빨려 들어가거나, "망겜"이라며 대거 이탈하고 게임을 그만두면서 동시접속자가 급감해 완전히 <strong>유령 게임</strong>이 되어버렸다.
+              </p>
+            </div>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <!-- Desktop Sticky Right Quick-TOC Sidebar -->
+    <aside class="wiki-sidebar" aria-label="빠른 목차">
+      <h2 class="sidebar-title">빠른 목차</h2>
+      <ul class="quick-toc-list" id="quickToc">
+        <li><a href="#sec-1" class="jump-link">1. 기본 정보</a></li>
+        <li><a href="#sec-2" class="jump-link">2. 사회·경제</a></li>
+        <li><a href="#sec-3" class="jump-link">3. 문화·기술</a></li>
+        <li><a href="#sec-4" class="jump-link">4. 마법·신성력·이능력</a></li>
+        <li><a href="#sec-5" class="jump-link">5. 종교·세력·주변국</a></li>
+        <li><a href="#sec-6" class="jump-link">6. 역사</a></li>
+        <li><a href="#sec-7" class="jump-link">7. 몬스터·펫</a></li>
+        <li><a href="#sec-8" class="jump-link">8. 광물</a></li>
+        <li><a href="#sec-9" class="jump-link">9. NPC</a></li>
+        <li><a href="#sec-10" class="jump-link">10. 장소</a></li>
+        <li><a href="#sec-11" class="jump-link">11. 사건사고</a></li>
+        <li><a href="#sec-12" class="jump-link">12. 섭종</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <!-- Footer -->
+  <footer class="wiki-footer">
+    아르케위키 | 제국력 510년 아카이브 · 본 문서는 AI 채팅 RPG 플레이 참조용 게임 백과입니다.
+  </footer>
+
+  <!-- Floating Quick Controls (Mobile TOC + Back to Top) -->
+  <div class="floating-controls">
+    <button type="button" id="mobileTocBtn" class="float-btn mobile-toc-btn" aria-label="목차 열기">목차</button>
+    <button type="button" id="topBtn" class="float-btn" aria-label="맨 위로 이동">▲</button>
+  </div>
+
+  <!-- Mobile TOC Drawer -->
+  <div id="tocDrawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="빠른 목차">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <strong>빠른 목차</strong>
+        <button type="button" id="closeDrawerBtn" style="border:none;background:none;font-size:1.2rem;color:var(--text-main);">✕</button>
+      </div>
+      <ul class="quick-toc-list" id="mobileTocList">
+        <li><a href="#sec-1" class="jump-link">1. 기본 정보</a></li>
+        <li><a href="#sec-2" class="jump-link">2. 사회·경제</a></li>
+        <li><a href="#sec-3" class="jump-link">3. 문화·기술</a></li>
+        <li><a href="#sec-4" class="jump-link">4. 마법·신성력·이능력</a></li>
+        <li><a href="#sec-5" class="jump-link">5. 종교·주요 세력·주변 국가</a></li>
+        <li><a href="#sec-6" class="jump-link">6. 역사</a></li>
+        <li><a href="#sec-7" class="jump-link">7. 몬스터·펫</a></li>
+        <li><a href="#sec-8" class="jump-link">8. 광물</a></li>
+        <li><a href="#sec-9" class="jump-link">9. NPC</a></li>
+        <li><a href="#sec-10" class="jump-link">10. 장소</a></li>
+        <li><a href="#sec-11" class="jump-link">11. 사건사고</a></li>
+        <li><a href="#sec-12" class="jump-link">12. 섭종</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Lightbox Image Viewer Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="이미지 확대 보기">
+    <button type="button" id="lightboxClose" class="lightbox-close" aria-label="닫기">✕</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" class="lightbox-img" src="" alt="" referrerpolicy="no-referrer">
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. Light / Dark Theme Toggle
+         ====================================================================== */
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        if (theme === 'dark') {
+          themeIcon.textContent = '☀️';
+          themeLabel.textContent = '라이트';
+        } else {
+          themeIcon.textContent = '🌙';
+          themeLabel.textContent = '다크';
+        }
+        try { localStorage.setItem('arkewiki-theme', theme); } catch (e) {}
+      }
+
+      try {
+        const saved = localStorage.getItem('arkewiki-theme');
+        if (saved === 'dark' || saved === 'light') applyTheme(saved);
+      } catch (e) {}
+
+      themeToggle.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      });
+
+      /* ======================================================================
+         2. Collapsible Namuwiki Sections
+         ====================================================================== */
+      document.querySelectorAll('.section-heading').forEach((heading) => {
+        heading.addEventListener('click', () => {
+          const section = heading.closest('.wiki-section');
+          if (section) section.classList.toggle('collapsed');
+        });
+      });
+
+      /* ======================================================================
+         3. NPC Category Filter Tabs
+         ====================================================================== */
+      const filterTabs = document.querySelectorAll('.filter-tab');
+      const npcCards = document.querySelectorAll('.npc-card');
+
+      function setNpcFilter(group) {
+        filterTabs.forEach((tab) => {
+          tab.classList.toggle('active', tab.dataset.filter === group);
+        });
+        npcCards.forEach((card) => {
+          const match = group === 'all' || card.dataset.group === group;
+          card.classList.toggle('hidden', !match);
+        });
+      }
+
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => setNpcFilter(tab.dataset.filter));
+      });
+
+      /* ======================================================================
+         4. Smooth Jump + Auto-Expand + Auto-Reset Filter + Highlight Flash
+         ====================================================================== */
+      function jumpToTarget(targetId) {
+        const cleanId = targetId.replace(/^#/, '');
+        const el = document.getElementById(cleanId);
+        if (!el) return;
+
+        // Auto-expand parent section if collapsed
+        const parentSec = el.closest('.wiki-section');
+        if (parentSec && parentSec.classList.contains('collapsed')) {
+          parentSec.classList.remove('collapsed');
+        }
+
+        // If target is a hidden NPC card, reset NPC filter to "all"
+        if (el.classList.contains('npc-card') && el.classList.contains('hidden')) {
+          setNpcFilter('all');
+        }
+
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Trigger 1.8s highlight pulse animation
+        el.classList.remove('highlight-flash');
+        void el.offsetWidth; // force reflow
+        el.classList.add('highlight-flash');
+        setTimeout(() => el.classList.remove('highlight-flash'), 1850);
+      }
+
+      document.querySelectorAll('a.jump-link').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          const href = link.getAttribute('href');
+          if (href && href.startsWith('#')) {
+            e.preventDefault();
+            closeDrawer();
+            jumpToTarget(href);
+          }
+        });
+      });
+
+      /* ======================================================================
+         5. Live Instant Search (Sections, NPCs, Minerals, Locations)
+         ====================================================================== */
+      const searchInput = document.getElementById('wikiSearch');
+      const searchDropdown = document.getElementById('searchDropdown');
+
+      // Build searchable index from DOM
+      const searchIndex = [];
+
+      document.querySelectorAll('.wiki-section').forEach((sec) => {
+        const title = sec.querySelector('.section-heading')?.textContent.replace('▾', '').trim() || '';
+        searchIndex.push({
+          id: sec.id,
+          title,
+          category: '문단',
+          keywords: (title + ' ' + (sec.dataset.search || '')).toLowerCase()
+        });
+      });
+
+      document.querySelectorAll('.npc-card').forEach((card) => {
+        const name = card.querySelector('.npc-name')?.textContent.trim() || '';
+        searchIndex.push({
+          id: card.id,
+          title: name,
+          category: 'NPC',
+          keywords: (name + ' ' + (card.dataset.search || '') + ' ' + card.textContent).toLowerCase()
+        });
+      });
+
+      document.querySelectorAll('.loc-card').forEach((loc) => {
+        const name = loc.querySelector('h4')?.textContent.trim() || '';
+        searchIndex.push({
+          id: loc.id,
+          title: name,
+          category: '장소',
+          keywords: (name + ' ' + (loc.dataset.search || '') + ' ' + loc.textContent).toLowerCase()
+        });
+      });
+
+      const minerals = ['석탄', '철광석', '은광석', '미스릴', '마나석', '아다만타이트'];
+      minerals.forEach((m) => {
+        searchIndex.push({
+          id: 'sec-8',
+          title: m,
+          category: '광물',
+          keywords: (m + ' 광물 채굴').toLowerCase()
+        });
+      });
+
+      function renderSearchResults(query) {
+        const q = query.trim().toLowerCase();
+        if (!q) {
+          searchDropdown.classList.remove('open');
+          searchDropdown.innerHTML = '';
+          return;
+        }
+
+        const matches = searchIndex.filter((item) => item.keywords.includes(q)).slice(0, 10);
+        if (matches.length === 0) {
+          searchDropdown.innerHTML = '<div class="search-empty">검색 결과가 없습니다.</div>';
+        } else {
+          searchDropdown.innerHTML = matches.map((item) => `
+            <button type="button" class="search-item" data-target="${item.id}">
+              <span>${item.title}</span>
+              <span class="search-item-cat">${item.category}</span>
+            </button>
+          `).join('');
+        }
+        searchDropdown.classList.add('open');
+      }
+
+      searchInput.addEventListener('input', (e) => renderSearchResults(e.target.value));
+      searchInput.addEventListener('focus', (e) => {
+        if (e.target.value.trim()) renderSearchResults(e.target.value);
+      });
+
+      searchDropdown.addEventListener('click', (e) => {
+        const btn = e.target.closest('.search-item');
+        if (!btn) return;
+        const targetId = btn.dataset.target;
+        searchDropdown.classList.remove('open');
+        searchInput.blur();
+        jumpToTarget(targetId);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-wrap')) {
+          searchDropdown.classList.remove('open');
+        }
+      });
+
+      /* ======================================================================
+         6. Mobile TOC Drawer & Back to Top
+         ====================================================================== */
+      const tocDrawer = document.getElementById('tocDrawer');
+      const mobileTocBtn = document.getElementById('mobileTocBtn');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+      const topBtn = document.getElementById('topBtn');
+
+      function closeDrawer() {
+        tocDrawer.classList.remove('open');
+      }
+
+      mobileTocBtn.addEventListener('click', () => tocDrawer.classList.add('open'));
+      closeDrawerBtn.addEventListener('click', closeDrawer);
+      tocDrawer.addEventListener('click', (e) => {
+        if (e.target === tocDrawer) closeDrawer();
+      });
+
+      topBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      /* ======================================================================
+         7. Lightbox Image Viewer
+         ====================================================================== */
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxClose = document.getElementById('lightboxClose');
+
+      function openLightbox(src, alt) {
+        lightboxImg.src = src;
+        lightboxImg.alt = alt || '';
+        lightboxCaption.textContent = alt || '';
+        lightbox.classList.add('open');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+
+      document.querySelectorAll('img.zoomable').forEach((img) => {
+        img.addEventListener('click', () => openLightbox(img.src, img.alt));
+      });
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeLightbox();
+          closeDrawer();
+          searchDropdown.classList.remove('open');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
